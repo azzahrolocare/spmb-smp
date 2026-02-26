@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pendaftaran Siswa Baru</title>
+    <style>
+        :root { --primary: #2563eb; --bg: #f8fafc; --text: #1e293b; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); width: 100%; max-width: 500px; }
+        h2 { text-align: center; color: var(--primary); margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
+        .file-info { font-size: 11px; color: #64748b; margin-top: 2px; }
+        button { width: 100%; padding: 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; transition: 0.3s; margin-top: 20px; }
+        button:hover { background: #1d4ed8; }
+        button:disabled { background: #94a3b8; cursor: not-allowed; }
+        #status { text-align: center; margin-top: 15px; font-size: 14px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Form Pendaftaran</h2>
+    <form id="siswaForm">
+        <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" id="nama" required placeholder="Sesuai Akta Kelahiran">
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <div class="form-group" style="flex: 2;">
+                <label>Tempat Lahir</label>
+                <input type="text" id="tempatLahir" required>
+            </div>
+            <div class="form-group" style="flex: 3;">
+                <label>Tanggal Lahir</label>
+                <input type="date" id="tanggalLahir" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Alamat Lengkap Siswa</label>
+            <textarea id="alamatSiswa" rows="3" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Asal Sekolah & Alamat Sekolah</label>
+            <input type="text" id="asalSekolah" required placeholder="Nama Sekolah (Kota)">
+        </div>
+
+        <div class="form-group">
+            <label>Nama Ibu Kandung</label>
+            <input type="text" id="namaIbu" required>
+        </div>
+
+        <div class="form-group">
+            <label>Nomor Telepon (WhatsApp)</label>
+            <input type="tel" id="telepon" required placeholder="0812...">
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <div class="form-group">
+            <label>Foto Kartu Keluarga</label>
+            <input type="file" id="fotoKK" accept="image/*" required>
+        </div>
+
+        <div class="form-group">
+            <label>Foto KTP Orang Tua (Ayah & Ibu)</label>
+            <input type="file" id="fotoKTP" accept="image/*" required>
+            <p class="file-info">*Bisa digabung dalam satu foto</p>
+        </div>
+
+        <div class="form-group">
+            <label>Foto Diri 3x4 (Seragam Putih)</label>
+            <input type="file" id="fotoDiri" accept="image/*" required>
+        </div>
+
+        <button type="submit" id="btnSubmit">Kirim Pendaftaran</button>
+        <div id="status"></div>
+    </form>
+</div>
+
+<script>
+    // GANTI DENGAN URL WEB APP KAMU
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxuFCwEFOmQ9g6VoZTmuGiLkINfmwB6qwlOFPgQyvxLG0r4HXZx54Aup6vgR-KucH5zUw/exec"; 
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+
+    const form = document.getElementById('siswaForm');
+    const btn = document.getElementById('btnSubmit');
+    const statusDiv = document.getElementById('status');
+
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        btn.disabled = true;
+        btn.innerText = "Sedang Mengirim... Mohon Tunggu";
+        statusDiv.innerText = "";
+
+        try {
+            const payload = {
+                nama: document.getElementById('nama').value,
+                tempatLahir: document.getElementById('tempatLahir').value,
+                tanggalLahir: document.getElementById('tanggalLahir').value,
+                alamatSiswa: document.getElementById('alamatSiswa').value,
+                asalSekolah: document.getElementById('asalSekolah').value,
+                namaIbu: document.getElementById('namaIbu').value,
+                telepon: document.getElementById('telepon').value,
+                fotoKK: await toBase64(document.getElementById('fotoKK').files[0]),
+                fotoKTP: await toBase64(document.getElementById('fotoKTP').files[0]),
+                fotoDiri: await toBase64(document.getElementById('fotoDiri').files[0])
+            };
+
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                statusDiv.style.color = "green";
+                statusDiv.innerText = "✅ Berhasil! Data dan Foto telah tersimpan.";
+                form.reset();
+            } else {
+                throw new Error();
+            }
+        } catch (err) {
+            statusDiv.style.color = "red";
+            statusDiv.innerText = "❌ Gagal mengirim. Cek koneksi atau setting Script.";
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "Kirim Pendaftaran";
+        }
+    };
+</script>
+
+</body>
+</html>
